@@ -343,7 +343,7 @@ impl Render for TrashPane {
                         return;
                     }
                     if let Some(index) = pane.row_at(event.position.y) {
-                        pane.click_row(index, event.modifiers.control, cx);
+                        pane.click_row_with_modifiers(index, event.modifiers, cx);
                     }
                 }),
             )

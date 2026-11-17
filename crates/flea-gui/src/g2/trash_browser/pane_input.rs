@@ -25,6 +25,24 @@ impl Pointer {
 }
 
 impl TrashPane {
+    pub fn click_row_with_modifiers(
+        &mut self,
+        index: usize,
+        modifiers: gpui::Modifiers,
+        cx: &mut Context<Self>,
+    ) {
+        if !modifiers.shift {
+            return self.click_row(index, modifiers.control, cx);
+        }
+        if self.interaction_held() {
+            return;
+        }
+        self.outside.focus();
+        self.host.view.strip_focus = false;
+        self.host.view.select_range(index);
+        self.pump(cx);
+    }
+
     /// A key action from the generated table, while Trash holds the keyboard.
     pub fn action(&mut self, name: &str, repeat: bool, cx: &mut Context<Self>) {
         if self.interaction_held()

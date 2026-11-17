@@ -248,3 +248,37 @@ fn trash_view_reads_the_next_window_before_a_wheel_notch_reaches_unheld_rows() {
     let windows = backend.ops("window").len();
     assert!((1..=10).contains(&windows), "60 notches over 180 rows read {windows} windows");
 }
+
+#[test]
+fn shift_range_keeps_its_anchor_after_scrolling_and_restores_the_snapshot() {
+    use super::{rows::TrashRow, selection::Extend};
+    let row = |index| TrashRow { uri: format!("trash:///{index}"), identity: format!("id-{index}"), ..Default::default() };
+    let mut view = View::new(31.);
+    view.opened = true;
+    view.total = 1000;
+    view.height = 62.;
+    view.rows = vec![row(0), row(1)];
+    view.choose(1, Extend::No);
+    view.first = 800;
+    view.rows = vec![row(800), row(801)];
+    view.select_range(801);
+    let sent = view.drain();
+    let request = sent.iter().find_map(|line| {
+        let parsed = jsondoc::parse(line).unwrap();
+        (parsed.get("op").and_then(Json::as_str) == Some("select")).then_some(parsed)
+    }).unwrap();
+    assert_eq!(request.get("rangeStart").and_then(Json::as_f64), Some(1.));
+    assert_eq!(request.get("rangeEnd").and_then(Json::as_f64), Some(801.));
+    assert_eq!(request.get("startUri").and_then(Json::as_str), Some("trash:///1"));
+    assert_eq!(request.get("endUri").and_then(Json::as_str), Some("trash:///801"));
+    // The backend's manifest token, rather than an expanded metadata window, names Restore's targets.
+    view.pending_op.clear();
+    view.selection.all = true;
+    view.selection.count = 801;
+    view.selection.token = 42;
+    view.restore(false);
+    let line = view.drain().into_iter().find(|line| line.contains("\"op\":\"restore\"")).unwrap();
+    let restore = jsondoc::parse(&line).unwrap();
+    assert_eq!(restore.get("selectionToken").and_then(Json::as_f64), Some(42.));
+    assert_eq!(view.rows.len(), 2);
+}

@@ -133,7 +133,7 @@ src/backend/undoshare.rs 468
 src/backend/undoshare_tests.rs 574
 src/backend/collide_replace_tests.rs 492
 src/backend/sandbox.rs 410
-src/backend/trashbrowse.rs 808
+src/backend/trashbrowse.rs 768
 src/backend/rawpreview_tests.rs 427
 src/backend/trashdelete.rs 690
 src/clip/watch_end_tests.rs 405

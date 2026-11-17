@@ -61,6 +61,30 @@ with (root / "backend.log").open("w") as log:
         return until(lambda m: m.get("t") == "trashbrowse" and m.get("op") == op, 1800)
 
     try:
+        # Range selection must restore only the chosen interval using its reviewed token.
+        for name in ["range-a", "range-b", "range-c", "range-d", "range-e"]:
+            fixture(name)
+        listed = request("list", start=0, count=2)
+        assert listed["ok"] and listed["total"] == 5, listed
+        anchor = listed["rows"][0]["uri"]
+        tail = request("window", start=3, count=2)
+        endpoint = tail["rows"][0]["uri"]
+        selected = request("select", rangeStart=0, rangeEnd=3,
+                           startUri=anchor, endUri=endpoint)
+        assert selected["ok"] and selected["selectionCount"] == 4, selected
+        token = selected["selectionToken"]
+        visible = request("window", start=3, count=2)
+        assert [row["bulkSelected"] for row in visible["rows"]] == [True, False], visible
+        restored = request("restore", selectionToken=token, all=False, uris=[], exclude=[])
+        assert restored["ok"] and restored["done"] == 4 and restored["failed"] == 0, restored
+        remaining = request("list", start=0, count=5)
+        assert remaining["ok"] and remaining["total"] == 1, remaining
+        rejected = request("select", rangeStart=0, rangeEnd=3,
+                           startUri=anchor, endUri=endpoint)
+        assert not rejected["ok"], rejected
+        restored = request("restore", all=True)
+        assert restored["ok"] and restored["done"] == 1, restored
+        print("range selection restores only its interval and rejects stale endpoints", flush=True)
         fixture("one")
         payload = files / "one"
         assert payload.is_absolute() and str(payload) and payload.is_relative_to(root)
@@ -101,7 +125,7 @@ with (root / "backend.log").open("w") as log:
         print("nested progress=3/3 top_level_done=1 item=tree itemSize=5", flush=True)
         trash_samples = []
         originals = root / "original"
-        originals.mkdir()
+        originals.mkdir(exist_ok=True)
         for index in range(3):
             source = originals / f"incoming-{index}"
             source.write_text("payload")

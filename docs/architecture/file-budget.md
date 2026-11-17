@@ -1767,3 +1767,7 @@ The preview scroll host reads a code or CSV view's first-screen coverage through
 ## Trash announce before the folder syncs
 
 A Trash batch whose items all rename into a Trash in-process announces its `trashed` line before the folder syncs, the way a gio batch already announces before its settle list (LAT-REMEASURE, 0.4.4). The early announce is one guarded call with its comment in `trash_announcing`, next to the rename loop whose results it reports, so `src/backend/trash.rs` moves from 420 to 425 lines, measured with `wc -l`. Its pin sits in `src/backend/trashfast_tests.rs` at 297, below the cap. This ceiling does not authorize unrelated growth.
+
+## Trash range selection
+
+Trash range selection moves the existing bulk-selection manifest builder into `src/backend/trashbrowse/select.rs`. The parent falls from its recorded 808-line ceiling to 768 lines, measured with `wc -l`; the new owner stays below 400 lines. The global limits are unchanged.

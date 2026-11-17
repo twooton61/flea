@@ -25,6 +25,16 @@ impl Pointer {
 }
 
 impl TrashPane {
+    pub fn range_click(&mut self, index: usize, cx: &mut Context<Self>) {
+        if self.interaction_held() {
+            return;
+        }
+        self.outside.focus();
+        self.host.view.strip_focus = false;
+        self.host.view.select_range(index);
+        self.pump(cx);
+    }
+
     /// A key action from the generated table, while Trash holds the keyboard.
     pub fn action(&mut self, name: &str, repeat: bool, cx: &mut Context<Self>) {
         if self.interaction_held()

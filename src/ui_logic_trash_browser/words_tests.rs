@@ -114,7 +114,7 @@ fn trash_backend_order_and_membership_pins_hold() {
         "membership is by uri set"
     );
     assert!(
-        rust.contains("if !same_items(&list()?, &self.items) {")
+        include_str!("../backend/trashbrowse/select.rs").contains("if !same_items(&list()?, &self.items) {")
             && rust.contains("if !same_items(&list()?, &confirmation.listing) {")
             && !rust.contains("list()? != "),
         "staleness ignores the order of the two reads"

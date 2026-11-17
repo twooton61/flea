@@ -11,6 +11,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 mod job;
+mod select;
 mod details;
 mod restore;
 mod sweep;
@@ -516,7 +517,7 @@ impl Session {
                     recovery.recovered, recovery.failures.iter().map(|error| format!("\"{}\"", escape(error))).collect::<Vec<_>>().join(",")))
             }
             "summary" => Ok(self.summary()?),
-            "select" => Ok(self.select_all()?),
+            "select" => Ok(self.select(line)?),
             "window" => Ok(self.window(
                 field_usize(line, "start").unwrap_or(0),
                 field_usize(line, "count").unwrap_or(100),
@@ -579,30 +580,6 @@ impl Session {
         }).collect::<Vec<_>>();
         Ok(format!(r#""total":{},"start":{},"rows":[{}],"selectionToken":{},"selectionCount":{},"selectionStale":{}"#,
             self.items.len(), start, rows.join(","), if stale { 0 } else { token }, selected_count, stale))
-    }
-    fn select_all(&mut self) -> Result<String, String> {
-        if self.confirmation.is_some() { return Err("Finish or cancel the Trash confirmation before selecting items.".into()); }
-        self.selection = None;
-        self.items = list()?;
-        let mut records = Manifest::new(&self.scratch)?;
-        for item in &self.items {
-            self.cancellation.check()?;
-            let current = detail(item)?;
-            if current.identity.is_empty() || current.backing.is_none() {
-                return Err(indistinct(true).into());
-            }
-            records.append(row(&current).as_bytes())?;
-        }
-        if !same_items(&list()?, &self.items) { return Err("Trash changed while selecting its contents; select again.".into()); }
-        let mut offset = 0;
-        while let Some(bytes) = records.records().next(&mut offset)? {
-            self.cancellation.check()?;
-            let text = record_text(bytes)?;
-            require_selected_identity(&detail(&record_item(&text)?)?, &field_str(&text, "identity").unwrap_or_default())?;
-        }
-        self.next_token += 1;
-        self.selection = Some(Selection { token: self.next_token, items: records });
-        Ok(format!(r#""selectionToken":{},"selectionCount":{}"#, self.next_token, self.items.len()))
     }
     fn summary(&self) -> Result<String, String> {
         let deadline = Instant::now() + Duration::from_millis(SUMMARY_BUDGET_MS);

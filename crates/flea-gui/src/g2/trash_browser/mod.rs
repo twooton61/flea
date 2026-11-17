@@ -86,3 +86,6 @@ mod uish_def1_tests;
 mod undo_tests;
 #[cfg(test)]
 mod window_tests;
+
+#[cfg(test)]
+mod multiselect_tests;

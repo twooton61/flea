@@ -61,6 +61,7 @@ pub struct View {
     pub rows: Vec<TrashRow>,
     pub selection: Selection,
     pub cursor: usize,
+    pub(super) selection_anchor: Option<(usize, String)>,
     pub arm: Arm,
     pub request_id: u64,
     pub pending_op: String,
@@ -266,6 +267,7 @@ impl View {
             return;
         }
         self.selection.clear();
+        self.selection_anchor = None;
         self.cursor = 0;
         self.total = 0;
         self.set_rows(0, Vec::new());

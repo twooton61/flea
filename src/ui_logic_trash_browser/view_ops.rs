@@ -28,8 +28,35 @@ impl View {
             self.pending_selection = Some((self.cursor, extend));
             return self.ensure_window();
         };
+        if extend != Extend::Add {
+            self.selection_anchor = Some((self.cursor, row.uri.clone()));
+        }
         self.pending_selection = None;
         self.selection.choose(&row, extend, &self.rows);
+    }
+
+    /// Shift-click selects the full interval, including rows outside the held window.
+    pub fn select_range(&mut self, index: usize) {
+        if self.busy() || self.confirming || self.operation_active || self.total == 0 {
+            return;
+        }
+        let Some(last) = self.row_at(index) else { return };
+        let Some((anchor, uri)) = self.selection_anchor.clone().or_else(|| {
+            self.row_at(self.cursor).map(|row| (self.cursor, row.uri.clone()))
+        }) else { return };
+        let (start, end, first_uri, last_uri) = if anchor <= index {
+            (anchor, index, uri.clone(), last.uri.clone())
+        } else {
+            (index, anchor, last.uri.clone(), uri.clone())
+        };
+        let line = Self::browse().number("rangeStart", start).number("rangeEnd", end)
+            .text("startUri", &first_uri).text("endUri", &last_uri);
+        self.arm.clear();
+        self.selection.clear();
+        self.selection_anchor = Some((anchor, uri));
+        self.cursor = index;
+        self.send("select", line);
+        self.contain(index);
     }
 
     pub fn extend_selection(&mut self, direction: isize) {

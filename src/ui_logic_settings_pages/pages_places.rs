@@ -86,7 +86,14 @@ pub fn places_rows(state: &State<'_>) -> Vec<Row> {
     }
     out.push(Row::group("settings.group.built_in"));
     // The last field is what a key the file never stored reads as.
-    let builtins = [("showHome", "settings.places.home", "house", true), ("showRecent", "settings.places.recent", "history", false),
+    let builtins = [("showHome", "settings.places.home", "house", true),
+        ("showDownloads", "places.row.downloads", "download", true),
+        ("showDocuments", "places.row.documents", "file-text", true),
+        ("showMusic", "places.row.music", "music", true),
+        ("showPictures", "places.row.pictures", "image", true),
+        ("showVideos", "places.row.videos", "film", true),
+        ("showProjects", "places.row.projects", "folder-git-2", true),
+        ("showRecent", "settings.places.recent", "history", false),
         ("showNetwork", "settings.places.network", "network", true), ("showDevices", "settings.places.devices", "drive", true),
         ("showTrash", "settings.places.trash", "trash", true)];
     let rail = [("driveSize", "settings.places.drive_size", "drive", false), ("trashCount", "settings.places.trash_count", "trash", false),

@@ -3,6 +3,7 @@ use super::leaf;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UserDir {
+    pub role: String,
     pub path: String,
     pub label: String,
     pub label_key: &'static str,
@@ -88,6 +89,7 @@ pub fn user_dirs(body: &str, home: &str) -> Vec<UserDir> {
         .filter(|(_, path)| path != home)
         .map(|(role, path)| UserDir {
             label_key: label_key(&role, leaf(&path)),
+            role,
             label: leaf(&path).to_owned(),
             path,
         })

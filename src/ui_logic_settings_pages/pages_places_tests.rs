@@ -118,3 +118,49 @@ fn no_row_under_the_favourites_carries_an_action() {
     let actions: Vec<&str> = rows.iter().filter(|row| !row.action.is_empty()).map(|row| row.action).collect();
     assert_eq!(actions, ["addFavourite"]);
 }
+
+#[test]
+fn folder_switches_persist_independently_and_filter_xdg_roles() {
+    use crate::ui_logic_rail_places::places::{home_entries_shown, stored_entries};
+    use crate::ui_logic_settings_pages::edit::{activate, Edit};
+
+    let folders = [
+        ("Downloads", "DOWNLOAD"), ("Documents", "DOCUMENTS"),
+        ("Music", "MUSIC"), ("Pictures", "PICTURES"),
+        ("Videos", "VIDEOS"), ("Projects", "PROJECTS"),
+    ];
+    // Custom paths deliberately do not carry the role's standard English name.
+    let dirs = folders.iter().enumerate().map(|(i, (_, role))|
+        format!("XDG_{role}_DIR=\"/media/custom-{i}\"\n")
+    ).collect::<String>();
+    let original = crate::uistate::from_file(
+        r#"{"places":{"favourites":[{"label":"Keep","path":"/media/custom-3"}]}}"#,
+    );
+    assert_eq!(home_entries_shown("/h", &dirs, &original, |_| "folder").len(), 7);
+    for (index, (name, _)) in folders.iter().enumerate() {
+        let id = format!("places.show{name}");
+        let rows = places_rows(&State::new(&original));
+        let row = find(&rows, &id);
+        assert!(row.on && focusable(row));
+        assert_eq!(say(&row.label), *name);
+        let Edit::Patch(patch) = activate("places", row, &original, 14) else {
+            panic!("{id} must produce a settings patch");
+        };
+        let hidden = crate::uistate::patched(&original, &patch).unwrap();
+        let reloaded = crate::uistate::from_file(&crate::jsondoc::render(&hidden));
+        let rows = home_entries_shown("/h", &dirs, &reloaded, |_| "folder");
+        assert_eq!(rows.len(), 6);
+        assert!(!rows.iter().any(|r| r.path == format!("/media/custom-{index}")));
+        assert_eq!(rows[0].path, "/h");
+        let favourites = reloaded.get("places").unwrap().get("favourites").unwrap().as_array().unwrap();
+        assert_eq!(stored_entries(favourites, "/h").len(), 1);
+        let settings = places_rows(&State::new(&reloaded));
+        let row = find(&settings, &id);
+        assert!(!row.on);
+        let Edit::Patch(patch) = activate("places", row, &reloaded, 14) else {
+            panic!("{id} must be restorable");
+        };
+        let restored = crate::uistate::patched(&reloaded, &patch).unwrap();
+        assert_eq!(home_entries_shown("/h", &dirs, &restored, |_| "folder").len(), 7);
+    }
+}

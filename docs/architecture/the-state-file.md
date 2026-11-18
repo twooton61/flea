@@ -53,6 +53,8 @@ window's write keeps what another wrote since its read. A null `folderSorts` or
 or re-view moves its folder to the newest end of its map. Past either folder map's 500 cap
 the oldest entries go and the newest stay.
 
+Settings > Places includes individual visibility switches for Downloads, Documents, Music, Pictures, Videos and Projects. Their `places.showDownloads`, `showDocuments`, `showMusic`, `showPictures`, `showVideos` and `showProjects` booleans default to true. The live rail filters XDG roles using those switches, so a custom folder name or location keeps its setting. Hiding a built-in place leaves its folder and any saved favorite intact; Home still controls the whole Home/XDG group.
+
 With per-folder sorting enabled, Downloads, Pictures and Videos open in Modified order, newest first, unless their folderSorts entry chooses another order. These paths use user-dirs.dirs under XDG_CONFIG_HOME (or ~/.config), with the conventional XDG names for missing roles; a role pointing at Home is excluded. Browser listings, column peeks and the file chooser resolve the same defaults without storing an entry or using a slot in the 500-folder cap. Explicit Name ascending remains a stored choice. Turning per-folder sorting off uses the global order instead. Other folders and the terminal interface retain their existing sort behavior.
 
 **The window's read is the settled file, and not a raw one.** `main()` calls `Store::settle` before

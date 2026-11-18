@@ -45,6 +45,8 @@ pub const DEFAULTS: &str = r#"{
     "favourites": [],
     "showHome": true, "showRecent": false, "showNetwork": true,
     "showDevices": true, "showTrash": true,
+    "showDownloads": true, "showDocuments": true, "showMusic": true,
+    "showPictures": true, "showVideos": true, "showProjects": true,
     "driveSize": false, "trashCount": false, "showUnmounted": true, "nearbyHosts": false, "showTags": false, "rail": "shown", "autoHide": false, "sidebarWidth": 192
   },
   "shelf": {
@@ -147,6 +149,12 @@ pub const PLACES: &[(&str, Rule)] = &[
     ("showNetwork", Rule::Bool),
     ("showDevices", Rule::Bool),
     ("showTrash", Rule::Bool),
+    ("showDownloads", Rule::Bool),
+    ("showDocuments", Rule::Bool),
+    ("showMusic", Rule::Bool),
+    ("showPictures", Rule::Bool),
+    ("showVideos", Rule::Bool),
+    ("showProjects", Rule::Bool),
     ("driveSize", Rule::Bool),
     ("trashCount", Rule::Bool),
     ("showUnmounted", Rule::Bool),

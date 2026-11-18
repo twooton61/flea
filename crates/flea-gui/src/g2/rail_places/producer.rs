@@ -20,7 +20,7 @@ use crate::list::Typeface;
 use flea::i18n::I18n;
 use flea::jsondoc::Json;
 use flea::ui_logic_rail_places::order::{flat, rail_sections, saved_places, RailSection};
-use flea::ui_logic_rail_places::places::{home_entries, stored_entries};
+use flea::ui_logic_rail_places::places::{home_entries_shown, stored_entries};
 use flea::ui_logic_rail_places::rail::{Group, Kind, RailEntry};
 use gpui::{
     div, prelude::*, AppContext, Context, EventEmitter, IntoElement, MouseButton, MouseDownEvent,

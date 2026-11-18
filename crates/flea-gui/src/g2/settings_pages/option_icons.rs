@@ -21,6 +21,10 @@ pub(super) fn name(row: &Row) -> &'static str {
         "newTab" => "tab-new",
         "openMode" => "mouse",
         "clickRename" => "text-cursor",
+        "places.showDownloads" => "download-folder",
+        "places.showDocuments" => "documents",
+        "places.showPictures" => "camera",
+        "places.showProjects" => "project-folder",
         "places.driveSize" => "gauge",
         "places.trashCount" => "hash",
         "places.showUnmounted" => "eject",
@@ -86,7 +90,9 @@ macro_rules! option {
 
 pub(super) fn svg(name: &str) -> Option<(SharedString, &'static [u8])> {
     Some(match name {
-        "server" | "smartphone" | "eject" | "hash" => return crate::g2::rail_places::rows::glyph::svg(name),
+        "server" | "smartphone" | "eject" | "hash" | "camera" => return crate::g2::rail_places::rows::glyph::svg(name),
+        "film" => return Some(crate::row::marks::Mark::Film.svg()),
+        "music" => return Some(crate::row::marks::Mark::Music.svg()),
         "icon-pack" => option!("icon-pack", "M3 4h18v16H3z M7 8h3v3H7z M14 8h3v3h-3z M7 14h3v3H7z M14 14h3v3h-3z"),
         "folder-icon" => option!("folder-icon", "M3 5h7l2 3h9v12H3z M12 11v6 M9 14h6"),
         "open-icon-folder" => option!("open-icon-folder", "M3 19V5h7l2 3h5 M3 19l4-8h14l-4 8z M11 14h5"),
@@ -102,6 +108,8 @@ pub(super) fn svg(name: &str) -> Option<(SharedString, &'static [u8])> {
         "collapse" => option!("collapse", "M3 3h18v18H3z M9 3v18 M16 9l-3 3 3 3"),
         "column-limit" => option!("column-limit", "M3 4v16 M21 4v16 M7 12h10 M10 9l-3 3 3 3 M14 9l3 3-3 3"),
         "corner-up" => option!("corner-up", "M20 19H7V4 M2 9l5-5 5 5"),
+        "documents" => option!("documents", "M3 17V3h12 M7 21V7h9l5 5v9H7z M12 15h5 M12 18h5"),
+        "download-folder" => option!("download-folder", "M3 20V5h7l2 3h9v12H3z M12 10v7 M9 14l3 3 3-3"),
         "drive-write" => option!("drive-write", "M4 14h16l2 6H2z M12 3v8 M8 7l4 4 4-4 M17 17h1"),
         "eye-clock" => option!("eye-clock", "M10 18Q5 17 2 12Q7 3 15 6Q19 7 22 12 M9 12a3 3 0 0 1 5-2 M12 17a5 5 0 1 0 10 0 5 5 0 1 0-10 0 M17 15v2h2"),
         "eye-switch" => option!("eye-switch", "M2 10Q12-4 22 10Q12 24 2 10z M10 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M6 21h12"),
@@ -124,6 +132,7 @@ pub(super) fn svg(name: &str) -> Option<(SharedString, &'static [u8])> {
         "pin-list" => option!("pin-list", "M5 4h6v6l2 3H3l2-3z M8 13v7 M17 6h4 M17 12h4 M17 18h4"),
         "preview-column" => option!("preview-column", "M3 3h18v18H3z M8 3v18 M13 3v18 M16 8h2 M16 12h2 M16 16h2"),
         "preview-grid" => option!("preview-grid", "M3 3h18v18H3z M14 3v18 M6 6h5v4H6z M6 14h5v4H6z"),
+        "project-folder" => option!("project-folder", "M3 20V5h7l2 3h9v12H3z M10 11l-3 3 3 3 M14 11l3 3-3 3"),
         "play-circle" => option!("play-circle", "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M10 8l6 4-6 4z"),
         "refresh" => option!("refresh", "M3 10a9 9 0 0 1 16-4l2 3 M21 4v5h-5 M21 14a9 9 0 0 1-16 4l-2-3 M3 20v-5h5"),
         "rotate" => option!("rotate", "M4 11a8 8 0 1 1 2 7 M4 5v6h6"),

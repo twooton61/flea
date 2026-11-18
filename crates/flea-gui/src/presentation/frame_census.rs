@@ -55,7 +55,7 @@ pub(crate) const CENSUS: &[(&str, States)] = &[
     ("settings-display", row(3, 0, 0, 0, 0)),
     ("settings-keys", row(1, 0, 0, 0, 0)),
     ("settings-menus", row(17, 0, 0, 0, 0)),
-    ("settings-places", row(7, 0, 0, 0, 0)),
+    ("settings-places", row(13, 0, 0, 0, 0)),
     // 0401-settings-wide-b: the wider pane fits Thumbnail size's chips, adding its chosen foreground frame.
     ("settings-preview", row(6, 0, 0, 0, 0)),
     ("settings-search-field", row(0, 1, 0, 0, 0)),

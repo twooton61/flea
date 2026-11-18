@@ -47,7 +47,7 @@ impl Producer {
         }
         let saved = saved_places(&self.state);
         let in_use = self.places.read(cx).tags_in_use;
-        let rows = home_entries(&self.home, &self.dirs, home_glyph);
+        let rows = home_entries_shown(&self.home, &self.dirs, &self.state, home_glyph);
         let records = &self.places.read(cx).favourites.records;
         let statuses = &self.places.read(cx).favourites.statuses;
         let favourites = with_statuses(stored_entries(records, &self.home), statuses);

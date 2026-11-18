@@ -264,6 +264,16 @@ pub fn home_entries(
     dirs: &str,
     glyph_for: impl Fn(&str) -> &'static str,
 ) -> Vec<RailEntry> {
+    home_entries_shown(home, dirs, &Json::Null, glyph_for)
+}
+
+/// Individual XDG roles retain their visibility setting when their path or label changes.
+pub fn home_entries_shown(
+    home: &str,
+    dirs: &str,
+    state: &Json,
+    glyph_for: impl Fn(&str) -> &'static str,
+) -> Vec<RailEntry> {
     let lead = RailEntry {
         group: Group::Home,
         kind: Kind::Home,
@@ -276,6 +286,22 @@ pub fn home_entries(
         .chain(
             userdirs::user_dirs(dirs, home)
                 .into_iter()
+                .filter(|dir| {
+                    let key = match dir.role.as_str() {
+                        "DOWNLOAD" => "showDownloads",
+                        "DOCUMENTS" => "showDocuments",
+                        "MUSIC" => "showMusic",
+                        "PICTURES" => "showPictures",
+                        "VIDEOS" => "showVideos",
+                        "PROJECTS" => "showProjects",
+                        _ => return true,
+                    };
+                    state
+                        .get("places")
+                        .and_then(|p| p.get(key))
+                        .and_then(Json::as_bool)
+                        != Some(false)
+                })
                 .map(|dir| RailEntry {
                     group: Group::Home,
                     kind: Kind::Home,

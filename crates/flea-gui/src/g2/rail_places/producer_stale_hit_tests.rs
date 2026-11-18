@@ -67,3 +67,50 @@ impl Render for SizedProducer {
             .child(self.producer.clone())
     }
 }
+
+#[gpui::test]
+fn xdg_folder_visibility_updates_the_live_rail(cx: &mut gpui::TestAppContext) {
+    let producer = cx.new(|cx| {
+        let mut producer = Producer::from_sections(
+            Arc::new(crate::test_catalogs::english()),
+            Vec::new(),
+            "/bin/false".into(),
+            cx,
+        );
+        producer.home = "/fixture".into();
+        producer.dirs = concat!(
+            "XDG_PICTURES_DIR=\"/media/Photos\"\n",
+            "XDG_VIDEOS_DIR=\"$HOME/Videos\"\n",
+            "XDG_PROJECTS_DIR=\"$HOME/Projects\"\n",
+            "XDG_DOCUMENTS_DIR=\"$HOME/Documents\"\n",
+        )
+        .into();
+        producer.adopt_state(&flea::uistate::from_file("{}"), cx);
+        producer
+    });
+    producer.update(cx, |producer, cx| {
+        assert!(producer
+            .entries()
+            .iter()
+            .any(|row| row.path == "/media/Photos"));
+        let hidden = flea::uistate::from_file(
+            r#"{"places":{"showPictures":false,"showVideos":false,"showProjects":false}}"#,
+        );
+        producer.adopt_state(&hidden, cx);
+        let paths: Vec<_> = producer.entries().into_iter().map(|row| row.path).collect();
+        assert!(paths.contains(&"/fixture".into()));
+        assert!(paths.contains(&"/fixture/Documents".into()));
+        for path in ["/media/Photos", "/fixture/Videos", "/fixture/Projects"] {
+            assert!(!paths.iter().any(|shown| shown == path));
+        }
+        producer.adopt_state(&flea::uistate::from_file("{}"), cx);
+        assert!(producer
+            .entries()
+            .iter()
+            .any(|row| row.path == "/media/Photos"));
+        assert_eq!(
+            producer.directory_reads, 0,
+            "toggling uses the held XDG data"
+        );
+    });
+}

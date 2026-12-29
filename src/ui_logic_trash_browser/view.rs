@@ -61,6 +61,7 @@ pub struct View {
     pub rows: Vec<TrashRow>,
     pub selection: Selection,
     pub cursor: usize,
+    pub(super) selection_anchor: Option<(usize, String)>,
     pub arm: Arm,
     pub request_id: u64,
     pub pending_op: String,
@@ -278,6 +279,7 @@ impl View {
     /// Let the last listing go: until a list settles again the view holds no rows, no count, no scroll and no row still to choose.
     pub(super) fn unlist(&mut self) {
         self.selection.clear();
+        self.selection_anchor = None;
         self.pending_selection = None;
         self.cursor = 0;
         self.scroll_y = 0.0;

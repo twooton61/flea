@@ -1789,3 +1789,7 @@ A copy of many selected files hands its finished steps to `src/backend/undolist.
 ## The fullscreen key
 
 F11 is one new row in `keys.toml` for every preset (#1094), so the generated `ui/js/Keymap.js` moves from 444 to 445 lines, measured with `wc -l`. The file comes from `keys.toml` through `tools/flea-keymap-gen`; nothing was compressed. This ceiling does not authorize unrelated growth.
+
+## Trash range selection
+
+Trash range selection moves the bulk-selection manifest builder into `src/backend/trashbrowse/select.rs`. The parent falls from its recorded 808-line ceiling to 776 lines, measured with `wc -l`.
